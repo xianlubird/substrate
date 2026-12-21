@@ -157,12 +157,14 @@ func isImmutableJobError(obj *unstructured.Unstructured, err error) bool {
 }
 
 // deleteAndWaitForJob deletes an existing Job whose immutable fields changed
-// and waits until the apiserver stops serving it, so the subsequent apply
-// creates the replacement cleanly.
+// and waits for deletion if the request found the Job.
 func deleteAndWaitForJob(ctx context.Context, ri dynamicResource, obj *unstructured.Unstructured) error {
 	log.Infof("Recreating %s: its immutable spec changed", Describe(obj))
 	propagation := metav1.DeletePropagationForeground
-	if err := ri.Delete(ctx, obj.GetName(), metav1.DeleteOptions{PropagationPolicy: &propagation}); err != nil && !apierrors.IsNotFound(err) {
+	if err := ri.Delete(ctx, obj.GetName(), metav1.DeleteOptions{PropagationPolicy: &propagation}); err != nil {
+		if apierrors.IsNotFound(err) {
+			return nil
+		}
 		return fmt.Errorf("while deleting %s for recreate: %w", Describe(obj), err)
 	}
 	err := poll(ctx, jobRecreateTimeout, func(ctx context.Context) (bool, error) {

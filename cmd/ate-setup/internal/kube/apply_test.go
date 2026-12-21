@@ -240,13 +240,13 @@ func TestApplyWithRetryRecreatesImmutableJob(t *testing.T) {
 			wantGets:     2,
 		},
 		{
-			name:         "ignores NotFound on delete during Job recreate",
+			name:         "reapplies immediately after delete returns NotFound",
 			obj:          testJob(),
 			applyResults: []error{immutableJobErr, nil},
 			deleteErr:    apierrors.NewNotFound(schema.GroupResource{Group: "batch", Resource: "jobs"}, "rustfs-bucket-init"),
+			getResults:   []error{nil}, // a replacement Job is already visible
 			wantApplies:  2,
 			wantDeletes:  1,
-			wantGets:     1,
 		},
 		{
 			name:         "does not delete Job when non-immutable validation errors are present",
