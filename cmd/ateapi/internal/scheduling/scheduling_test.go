@@ -34,6 +34,11 @@ func TestSchedule(t *testing.T) {
 	tierOne := map[string]string{"tier": "1"}
 	tierTwo := map[string]string{"tier": "2"}
 
+	dedicatedPoolLabels := labels.Set{"pool": "dedicated-ci"}
+	dedicatedWorker := worker("w-dedicated", "microvm", "node-b", dedicatedPoolLabels)
+	dedicatedWorker.WorkerNamespace = "ci-workers"
+	dedicatedWorker.WorkerPool = "dedicated-ci"
+
 	tests := []struct {
 		name        string
 		fleet       fleet
@@ -91,6 +96,25 @@ func TestSchedule(t *testing.T) {
 				TemplateSelector: labels.SelectorFromSet(labels.Set{"tier": "1"}),
 				ActorSelector:    labels.SelectorFromSet(labels.Set{"workload": "b"})},
 			wantPod: "w-2",
+		},
+		{
+			name: "actor selector can target a dedicated worker pool",
+			fleet: fleet{
+				worker("w-general", "microvm", "node-a", map[string]string{"pool": "general"}),
+				dedicatedWorker,
+			},
+			constraints: Constraints{ActorSelector: labels.SelectorFromSet(dedicatedPoolLabels)},
+			wantPod:     "w-dedicated",
+		},
+		{
+			name: "actor without selectors can land on a dedicated worker pool",
+			fleet: fleet{
+				worker("w-general", "microvm", "node-a", map[string]string{"pool": "general"},
+					assigned("demo", "other")),
+				dedicatedWorker,
+			},
+			constraints: Constraints{ActorSelector: labels.Everything()},
+			wantPod:     "w-dedicated",
 		},
 		{
 			name: "preferred node wins over a less loaded worker elsewhere",
