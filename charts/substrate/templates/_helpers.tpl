@@ -159,8 +159,8 @@ Use the "<none>" sentinel with a ko:// registry to emit refs without a tag, so
 Rewrite a full image reference ({registry}/{path}:{tag}) onto global.imageRegistry.
 
 Full image references, such as objectStorePlugin.image, are single strings,
-some digest-pinned, so the mirror knob has to edit the string. The first path segment is a registry only when
-it contains "." or ":" (the containerd rule); otherwise the reference is
+some digest-pinned, so the mirror knob has to edit the string. The first path
+segment is a registry if it is "localhost" or contains "." or ":". Otherwise the reference is
 docker.io-implied and the mirror is prefixed. The repository path is preserved
 either way, so a mirror copies images under their existing paths.
 
@@ -175,7 +175,7 @@ Usage: {{ include "substrate.thirdPartyImage" (list .Values.objectStorePlugin.im
 {{- else -}}
 {{- $parts := splitList "/" $ref -}}
 {{- $first := first $parts -}}
-{{- if and (gt (len $parts) 1) (or (contains "." $first) (contains ":" $first)) -}}
+{{- if and (gt (len $parts) 1) (or (eq $first "localhost") (contains "." $first) (contains ":" $first)) -}}
 {{- printf "%s/%s" $mirror (join "/" (rest $parts)) -}}
 {{- else -}}
 {{- printf "%s/%s" $mirror $ref -}}

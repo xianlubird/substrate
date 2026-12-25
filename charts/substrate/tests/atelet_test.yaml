@@ -241,14 +241,14 @@ tests:
       value:
         app: atelet
         azure.workload.identity/use: "true"
-- it: moves another object-store plugin image onto the mirror registry
+- it: replaces localhost without a port with the mirror registry
   template: atelet.yaml
   documentSelector:
     path: kind
     value: DaemonSet
   set:
     global.imageRegistry: mirror.example.com
-    objectStorePlugin.image: example.com/azure-blob-plugin:v1
+    objectStorePlugin.image: localhost/azure-blob-plugin:v1
   asserts:
   - equal:
       path: spec.template.spec.initContainers[0].image
