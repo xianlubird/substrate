@@ -315,10 +315,16 @@ class RunnerObserversWiringTest(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             mock.patch.object(runner, "upload", side_effect=failing_core_upload),
+            mock.patch.object(runner, "write_status_configmap") as publish,
             redirect_stdout(io.StringIO()),
             self.assertRaisesRegex(OSError, "core upload failed"),
         ):
-            self._run_main(Path(tmp), [])
+            self._run_main(Path(tmp), ["--status-configmap", "job-1"])
+
+        publish.assert_called_once_with("job-1", mock.ANY, mock.ANY)
+        _, status, stats = publish.call_args.args
+        self.assertTrue(json.loads(status)["stats_generated"])
+        self.assertIn("locust", [json.loads(line)["metric"] for line in stats.splitlines()])
 
     def test_gcs_client_reused_across_uploads(self):
         runner._gcs_client.cache_clear()

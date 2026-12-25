@@ -953,6 +953,7 @@ def main(work_root: Path = Path("/tmp")) -> None:
     status_json = json.dumps(status_payload, indent=2) + "\n"
     status_path.write_text(status_json, encoding="utf-8")
 
+    upload_error = None
     if args.dest:
         # Subdirectory files (observer output) upload after the run's own files, best-effort.
         for src in sorted(
@@ -964,7 +965,9 @@ def main(work_root: Path = Path("/tmp")) -> None:
                 upload(src, dest)
             except Exception as exc:
                 if src.parent == artifacts:
-                    raise
+                    # The orchestrator reads results even for failed Jobs.
+                    upload_error = exc
+                    break
                 print(f"Warning: failed to upload {src}: {exc}", flush=True)
                 continue
             if src.parent == artifacts:
@@ -990,6 +993,8 @@ def main(work_root: Path = Path("/tmp")) -> None:
             )
             configmap_failed = True
 
+    if upload_error is not None:
+        raise upload_error
     if (not stats_generated and not args.allow_empty_stats) or configmap_failed:
         sys.exit(1)
 
