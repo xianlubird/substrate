@@ -100,6 +100,14 @@ Caches `<atespace>/<actor>` to worker IP bindings in `atenet-router` (`--atenet-
 - Version: introduced in v1.1 (off by default).
 - Docs: [Envoy Substrate Ingress Cache](../../cmd/dataplane/envoy/dynamic-modules/ingress-cache/README.md)
 
+### `MicroVMVNNIPlacement`
+
+On hosts with AVX-512 VNNI, atelet adds an avx512_vnni requirement to the microVM runtime. Snapshots inherit it from the actor assignment. Earlier assignments and snapshots stay unmarked. Disabling this gate on all workers prevents memory restore of marked snapshots.
+
+- Enable: `--preview=MicroVMVNNIPlacement` on the server (no client opt-in required).
+- Version: introduced in v1.2 (off by default).
+- Docs: [ActorTemplate](api-guide.md#2-actortemplate-the-workload-blueprint)
+
 ### `PerTemplateSnapshotLocation`
 
 Lets each `ActorTemplate` store actor snapshots under its own object-storage URI prefix (`snapshot_config.storage_location`) instead of `ate-api-server`'s cluster-wide `--snapshot-location`.

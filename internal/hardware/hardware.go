@@ -51,6 +51,9 @@ const (
 	// AttrCPUModel identifies the host CPU family/model (e.g. "6:143" on amd64
 	// or "0x0:0xd40:1" on arm64) reported by microVM runtimes.
 	AttrCPUModel = "cpu_model"
+
+	// AttrAVX512VNNI marks microVM hosts with CPUID.07H.0:ECX[11].
+	AttrAVX512VNNI = "avx512_vnni"
 )
 
 // ProbeHost returns a minimal v1 VersionedSandboxCompat with the current

@@ -131,6 +131,8 @@ type workerSandboxSyncer struct {
 	minAge     time.Duration
 	maxJitter  time.Duration
 
+	// advertiseVNNI is true when the gate is enabled and the host supports AVX-512 VNNI.
+	advertiseVNNI bool
 	// probeCPUIdentity is hardware.ProbeCPUIdentity. Overridable in tests.
 	probeCPUIdentity func() (vendor, model string, err error)
 	// runCPUFeatures is runRunscCPUFeatures. Overridable in tests.
@@ -256,7 +258,7 @@ func (s *workerSandboxSyncer) pruneDefaultRuntimeDirs(uid string, defaults []str
 // or a list/watch fails (e.g. Forbidden while an RBAC rollout lags the
 // binary), existing files and index entries stay as they are and only
 // changes wait.
-func startWorkerSandboxSyncer(ctx context.Context, pods coreinformers.PodInformer, workerPools ateinformers.WorkerPoolInformer, configs ateinformers.SandboxConfigInformer, assets sandboxAssetFetcher, workersDir string, index *runtimeIndex, recorder events.EventRecorder) (*workerSandboxSyncer, error) {
+func startWorkerSandboxSyncer(ctx context.Context, pods coreinformers.PodInformer, workerPools ateinformers.WorkerPoolInformer, configs ateinformers.SandboxConfigInformer, assets sandboxAssetFetcher, workersDir string, index *runtimeIndex, recorder events.EventRecorder, advertiseVNNI bool) (*workerSandboxSyncer, error) {
 	if err := pods.Informer().AddIndexers(cache.Indexers{podUIDIndex: func(obj any) ([]string, error) {
 		pod, ok := obj.(*corev1.Pod)
 		if !ok {
@@ -271,6 +273,7 @@ func startWorkerSandboxSyncer(ctx context.Context, pods coreinformers.PodInforme
 		configs:     configs.Lister(),
 	}
 	s := newWorkerSandboxSyncer(resolver, pods.Informer().GetIndexer(), assets, workersDir, index, recorder)
+	s.advertiseVNNI = advertiseVNNI
 	if err := watch(ctx, "worker pod", pods.Informer(), s.podHandler()); err != nil {
 		return nil, err
 	}

@@ -98,6 +98,9 @@ const (
 	// worker bindings and routes cache hits around ext_proc.
 	GateIngressCache Gate = "IngressCache"
 
+	// GateMicroVMVNNIPlacement makes atelet advertise AVX-512 VNNI for microVM placement.
+	GateMicroVMVNNIPlacement Gate = "MicroVMVNNIPlacement"
+
 	// GatePerTemplateSnapshotLocation controls whether an ActorTemplate may
 	// set snapshotConfig.storage_location. When disabled, the API rejects the
 	// field and snapshots are stored under ate-api-server's
@@ -177,6 +180,11 @@ var realGates = map[Gate]GateInfo{
 		Docs: []DocLink{
 			{Title: "Envoy Substrate Ingress Cache", Path: "../../cmd/dataplane/envoy/dynamic-modules/ingress-cache/README.md"},
 		},
+	},
+	GateMicroVMVNNIPlacement: {
+		IntroducedIn: "v1.2",
+		Description:  "On hosts with AVX-512 VNNI, atelet adds an avx512_vnni requirement to the microVM runtime. Snapshots inherit it from the actor assignment. Earlier assignments and snapshots stay unmarked. Disabling this gate on all workers prevents memory restore of marked snapshots.",
+		Docs:         []DocLink{{Title: "ActorTemplate", Path: "api-guide.md#2-actortemplate-the-workload-blueprint"}},
 	},
 	GatePerTemplateSnapshotLocation: {
 		IntroducedIn: "v1.0",

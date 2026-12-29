@@ -32,6 +32,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
+	"go.ate.dev/substrate/api/ateapi/v1"
 	atev1 "go.ate.dev/substrate/api/infra/k8s/ate/v1"
 	"go.ate.dev/substrate/cmd/atelet/internal/filecache"
 	"go.ate.dev/substrate/internal/hardware"
@@ -1188,4 +1189,34 @@ func TestSyncPodAdvertisesWhatItWrote(t *testing.T) {
 			t.Error("the runtime left out of the partial file does not resolve; it must, before the retry writes it")
 		}
 	})
+}
+
+func TestMicroVMVNNIPlacement(t *testing.T) {
+	// Xeon Gold 6242 and 6130 both report family 6, model 85.
+	compat := func(vnni bool) *ateapi.VersionedSandboxCompat {
+		t.Helper()
+		s := newTestSyncer(t)
+		s.probeCPUIdentity = func() (string, string, error) { return "GenuineIntel", "6:85", nil }
+		s.advertiseVNNI = vnni
+		s.verifiedBundles["bundle"] = true
+		attrs, err := s.versionAttrs(t.Context(), "worker", atev1.SandboxClassMicroVM, hashedVersion{hash: "bundle"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := &ateapi.VersionedSandboxCompat{SchemaVersion: hardware.SchemaVersionV1}
+		for k, val := range attrs {
+			v.Attributes = append(v.Attributes, &ateapi.AttributeEntry{Key: k, Value: val})
+		}
+		return v
+	}
+	newer, older := compat(true), compat(false)
+	if hardware.MatchesCompat(older, newer) {
+		t.Error("6130 accepted a 6242 snapshot requiring AVX-512 VNNI")
+	}
+	if !hardware.MatchesCompat(newer, older) {
+		t.Error("6242 rejected a snapshot without a VNNI requirement")
+	}
+	if !hardware.MatchesCompat(newer, newer) {
+		t.Error("6242 rejected its own snapshot")
+	}
 }
