@@ -102,7 +102,7 @@ Caches `<atespace>/<actor>` to worker IP bindings in `atenet-router` (`--atenet-
 
 ### `MicroVMCPUFeatures`
 
-On Linux amd64, microVM workers report the CPUID feature bits that Cloud Hypervisor v53.0 checks by subset for the default CPU profile. The controller rolls all pools when the gate changes. Upgrade worker images first. Every default and restorable bundle must use those rules. Cloud Hypervisor still checks numeric and identity fields. Earlier snapshots stay unmarked. Disabling the gate on all workers prevents memory restore of marked snapshots.
+On Linux amd64, microVM workers always report `cpu_features`. This gate makes `ate-api-server` copy the mask to new microVM snapshots. Disabling it preserves checks for marked snapshots. Earlier snapshots without a mask remain unprotected. The mask covers Cloud Hypervisor's bitwise subset checks for the default CPU profile. Cloud Hypervisor still checks numeric values and equality at restore. A mismatch can crash the actor.
 
 - Enable: `--preview=MicroVMCPUFeatures` on the server (no client opt-in required).
 - Version: introduced in v1.2 (off by default).

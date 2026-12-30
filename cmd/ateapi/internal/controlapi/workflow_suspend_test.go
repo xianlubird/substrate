@@ -27,7 +27,9 @@ import (
 	"go.ate.dev/substrate/cmd/ateapi/internal/store/storetest"
 	"go.ate.dev/substrate/internal/apierror"
 	"go.ate.dev/substrate/internal/ateattr"
+	"go.ate.dev/substrate/internal/hardware"
 	"go.ate.dev/substrate/internal/installdefaults"
+	"go.ate.dev/substrate/internal/preview"
 	"go.ate.dev/substrate/internal/proto/ateletpb"
 	"go.ate.dev/substrate/internal/resources"
 	"google.golang.org/grpc/codes"
@@ -177,6 +179,39 @@ func TestSuspendActor_CheckpointError(t *testing.T) {
 					t.Errorf("retry finalized a different snapshot: %v, want %v", latest, pending)
 				}
 			})
+		}
+	}
+}
+
+func TestSnapshotRuntimeCPUFeatures(t *testing.T) {
+	enabled, err := preview.New(string(preview.GateMicroVMCPUFeatures))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		class    string
+		gates    *preview.Gates
+		wantMask bool
+	}{
+		{"microvm", testGates, false},
+		{"microvm", enabled, true},
+		{"gvisor", testGates, true},
+	} {
+		w := &ActorWorkflow{gates: tc.gates}
+		want := testRuntime("amd64", "bundle")
+		want.SandboxClass = tc.class
+		assigned := proto.CloneOf(want)
+		assigned.Version.Attributes = append(assigned.Version.Attributes, &ateapi.AttributeEntry{Key: hardware.AttrCPUFeatures, Value: "3"})
+		before := proto.CloneOf(assigned)
+		if tc.wantMask {
+			want = before
+		}
+		got := w.snapshotRuntime(assigned)
+		if diff := cmp.Diff(want, got, protocmp.Transform()); diff != "" {
+			t.Errorf("%s wantMask=%t (-want +got):\n%s", tc.class, tc.wantMask, diff)
+		}
+		if !proto.Equal(assigned, before) {
+			t.Errorf("%s: changed the worker assignment", tc.class)
 		}
 	}
 }

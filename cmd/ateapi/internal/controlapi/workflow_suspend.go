@@ -19,12 +19,14 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"go.ate.dev/substrate/api/ateapi/v1"
 	"go.ate.dev/substrate/cmd/ateapi/internal/store"
 	"go.ate.dev/substrate/internal/apierror"
 	"go.ate.dev/substrate/internal/ateattr"
+	"go.ate.dev/substrate/internal/hardware"
 	"go.ate.dev/substrate/internal/preview"
 	"go.ate.dev/substrate/internal/proto/ateletpb"
 	"go.ate.dev/substrate/internal/resources"
@@ -202,7 +204,7 @@ func (w *ActorWorkflow) ensureMarkedSuspending(ctx context.Context, actorRef res
 			uri.String(),
 			ateapi.SnapshotStorageState_SNAPSHOT_STORAGE_STATE_PENDING,
 		)
-		snap.SandboxRuntime = proto.CloneOf(toUpdate.GetStatus().GetWorkerAssignment().GetSandboxRuntime())
+		snap.SandboxRuntime = w.snapshotRuntime(toUpdate.GetStatus().GetWorkerAssignment().GetSandboxRuntime())
 		toUpdate.Status.Snapshots = append(toUpdate.Status.Snapshots, snap)
 		return nil
 	})
@@ -211,6 +213,18 @@ func (w *ActorWorkflow) ensureMarkedSuspending(ctx context.Context, actorRef res
 	}
 	logActorStateChanged(ctx, storedActor, ateattr.OperationSuspend)
 	return storedActor, nil
+}
+
+func (w *ActorWorkflow) snapshotRuntime(assigned *ateapi.ActorSandboxRuntime) *ateapi.ActorSandboxRuntime {
+	rt := proto.CloneOf(assigned)
+	if rt.GetSandboxClass() == "microvm" && !w.gates.IsEnabled(preview.GateMicroVMCPUFeatures) {
+		if v := rt.GetVersion(); v != nil {
+			v.Attributes = slices.DeleteFunc(v.Attributes, func(a *ateapi.AttributeEntry) bool {
+				return a.GetKey() == hardware.AttrCPUFeatures
+			})
+		}
+	}
+	return rt
 }
 
 // ensureAteletSuspended checkpoints the workload to the actor's persisted

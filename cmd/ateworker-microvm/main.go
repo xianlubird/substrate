@@ -314,7 +314,7 @@ func do(ctx context.Context) error {
 	if families.Has(actornet.IPv6) {
 		runtimeAttributes[hardware.AttrActorIPFamilies] = families.String()
 	}
-	if runtime.GOARCH == "amd64" && previewGates.IsEnabled(preview.GateMicroVMCPUFeatures) {
+	if runtime.GOARCH == "amd64" {
 		mask, err := ch.CPUFeatureMask()
 		if err != nil {
 			return fmt.Errorf("probe microVM CPU features: %w", err)

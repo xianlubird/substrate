@@ -30,7 +30,9 @@ type cpuidEntry struct {
 
 // featureMask follows Cloud Hypervisor v53.0's required_common_cpuid_updates
 // and checked_feature_entry_list for KVM with the host profile, AMX and
-// Hyper-V off. Keep the BitwiseSubset registers in this order for snapshots.
+// Hyper-V off. The 12 BitwiseSubset registers use all 384 bits.
+// Changing the layout or masking rules requires a new schema version or
+// attribute key so workers never compare incompatible masks.
 func featureMask(entries []cpuidEntry) (string, error) {
 	var bits [12]uint32
 	// Cloud Hypervisor uses the first matching leaf and subleaf.

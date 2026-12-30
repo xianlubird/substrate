@@ -98,7 +98,7 @@ const (
 	// worker bindings and routes cache hits around ext_proc.
 	GateIngressCache Gate = "IngressCache"
 
-	// GateMicroVMCPUFeatures enables KVM feature checks for microVM memory restore.
+	// GateMicroVMCPUFeatures records CPU requirements on new microVM snapshots.
 	GateMicroVMCPUFeatures Gate = "MicroVMCPUFeatures"
 
 	// GatePerTemplateSnapshotLocation controls whether an ActorTemplate may
@@ -183,8 +183,11 @@ var realGates = map[Gate]GateInfo{
 	},
 	GateMicroVMCPUFeatures: {
 		IntroducedIn: "v1.2",
-		Description:  "On Linux amd64, microVM workers report the CPUID feature bits that Cloud Hypervisor v53.0 checks by subset for the default CPU profile. The controller rolls all pools when the gate changes. Upgrade worker images first. Every default and restorable bundle must use those rules. Cloud Hypervisor still checks numeric and identity fields. Earlier snapshots stay unmarked. Disabling the gate on all workers prevents memory restore of marked snapshots.",
-		Docs:         []DocLink{{Title: "ActorTemplate", Path: "api-guide.md#2-actortemplate-the-workload-blueprint"}},
+		Description: "On Linux amd64, microVM workers always report `cpu_features`. This gate makes `ate-api-server` copy the mask to new microVM snapshots. " +
+			"Disabling it preserves checks for marked snapshots. Earlier snapshots without a mask remain unprotected. " +
+			"The mask covers Cloud Hypervisor's bitwise subset checks for the default CPU profile. " +
+			"Cloud Hypervisor still checks numeric values and equality at restore. A mismatch can crash the actor.",
+		Docs: []DocLink{{Title: "ActorTemplate", Path: "api-guide.md#2-actortemplate-the-workload-blueprint"}},
 	},
 	GatePerTemplateSnapshotLocation: {
 		IntroducedIn: "v1.0",
