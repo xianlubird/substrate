@@ -31,7 +31,6 @@ import (
 	"time"
 
 	"github.com/google/go-containerregistry/pkg/authn"
-	"github.com/klauspost/cpuid/v2"
 	"github.com/spf13/pflag"
 	"github.com/spiffe/go-spiffe/v2/spiffeid"
 	"github.com/spiffe/go-spiffe/v2/svid/x509svid"
@@ -524,8 +523,7 @@ func main() {
 		ateFactory.Ate().V1().SandboxConfigs(),
 		wmService,
 		nodepath.WorkersDir(), runtimes,
-		eventBroadcaster.NewRecorder(newEventScheme(), "atelet"),
-		previewGates.IsEnabled(preview.GateMicroVMVNNIPlacement) && cpuid.CPU.Supports(cpuid.AVX512VNNI))
+		eventBroadcaster.NewRecorder(newEventScheme(), "atelet"))
 	if err != nil {
 		// Without the syncer no runtime is ever indexed, so no actor could run.
 		serverboot.Fatal(ctx, "Failed to start the worker sandbox runtimes syncer", err)

@@ -98,8 +98,8 @@ const (
 	// worker bindings and routes cache hits around ext_proc.
 	GateIngressCache Gate = "IngressCache"
 
-	// GateMicroVMVNNIPlacement makes atelet advertise AVX-512 VNNI for microVM placement.
-	GateMicroVMVNNIPlacement Gate = "MicroVMVNNIPlacement"
+	// GateMicroVMCPUFeatures enables KVM feature checks for microVM memory restore.
+	GateMicroVMCPUFeatures Gate = "MicroVMCPUFeatures"
 
 	// GatePerTemplateSnapshotLocation controls whether an ActorTemplate may
 	// set snapshotConfig.storage_location. When disabled, the API rejects the
@@ -181,9 +181,9 @@ var realGates = map[Gate]GateInfo{
 			{Title: "Envoy Substrate Ingress Cache", Path: "../../cmd/dataplane/envoy/dynamic-modules/ingress-cache/README.md"},
 		},
 	},
-	GateMicroVMVNNIPlacement: {
+	GateMicroVMCPUFeatures: {
 		IntroducedIn: "v1.2",
-		Description:  "On hosts with AVX-512 VNNI, atelet adds an avx512_vnni requirement to the microVM runtime. Snapshots inherit it from the actor assignment. Earlier assignments and snapshots stay unmarked. Disabling this gate on all workers prevents memory restore of marked snapshots.",
+		Description:  "On Linux amd64, microVM workers report the CPUID feature bits that Cloud Hypervisor v53.0 checks by subset for the default CPU profile. The controller rolls all pools when the gate changes. Upgrade worker images first. Every default and restorable bundle must use those rules. Cloud Hypervisor still checks numeric and identity fields. Earlier snapshots stay unmarked. Disabling the gate on all workers prevents memory restore of marked snapshots.",
 		Docs:         []DocLink{{Title: "ActorTemplate", Path: "api-guide.md#2-actortemplate-the-workload-blueprint"}},
 	},
 	GatePerTemplateSnapshotLocation: {

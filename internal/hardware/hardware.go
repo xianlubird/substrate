@@ -38,9 +38,8 @@ const (
 	// sha256 over a SandboxConfig version's asset digests, computed by atelet.
 	AttrSandboxBundleHash = "sandbox_bundle_hash"
 
-	// AttrCPUFeatures is the set of CPU features `runsc cpu-features --bitmask`
-	// reports for a gVisor runtime, as the hex bitmask EncodeCPUFeatureMask
-	// returns. A snapshot's set must be a subset of the worker's.
+	// AttrCPUFeatures encodes runtime-specific CPU feature bits. The worker
+	// must supply every bit recorded on the snapshot.
 	AttrCPUFeatures = "cpu_features"
 
 	// AttrCPUVendor identifies the host CPU vendor (e.g. "GenuineIntel",
@@ -51,9 +50,6 @@ const (
 	// AttrCPUModel identifies the host CPU family/model (e.g. "6:143" on amd64
 	// or "0x0:0xd40:1" on arm64) reported by microVM runtimes.
 	AttrCPUModel = "cpu_model"
-
-	// AttrAVX512VNNI marks microVM hosts with CPUID.07H.0:ECX[11].
-	AttrAVX512VNNI = "avx512_vnni"
 )
 
 // ProbeHost returns a minimal v1 VersionedSandboxCompat with the current

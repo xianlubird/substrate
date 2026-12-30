@@ -950,7 +950,7 @@ func TestStartWorkerSandboxSyncer(t *testing.T) {
 				ateFactory.Ate().V1().WorkerPools(),
 				ateFactory.Ate().V1().SandboxConfigs(),
 				newScriptAssetFetcher(t),
-				dir, newRuntimeIndex(), &events.FakeRecorder{}, false)
+				dir, newRuntimeIndex(), &events.FakeRecorder{})
 			if err != nil {
 				t.Fatalf("startWorkerSandboxSyncer() error = %v", err)
 			}

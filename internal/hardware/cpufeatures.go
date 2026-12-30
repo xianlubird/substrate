@@ -26,12 +26,11 @@ import (
 )
 
 // featureMaskWords is the width of a cpu_features bitmask in 64-bit words.
-// gVisor's amd64 blocks 0-8 use bits up to 261, and 6 words leave room for
-// blocks through 11 within SchemaVersionV1.
+// MicroVMs use all 12 blocks for Cloud Hypervisor's subset checks.
 const featureMaskWords = 6
 
-// featureMask is a decoded cpu_features value: bit i set means gVisor's
-// Feature i is present (block i/32, bit i%32). It is a fixed-size array so
+// featureMask is a decoded cpu_features value: bit i represents a
+// runtime-specific feature (block i/32, bit i%32). It is a fixed-size array so
 // matching on the scheduler's hot path allocates nothing.
 type featureMask [featureMaskWords]uint64
 

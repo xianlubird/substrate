@@ -327,11 +327,6 @@ func (s *workerSandboxSyncer) versionAttrs(ctx context.Context, uid string, clas
 			return nil, err
 		}
 		attrs[hardware.AttrCPUVendor], attrs[hardware.AttrCPUModel] = vendor, model
-		// Only a snapshot from a VNNI host needs the extra requirement.
-		// A negative attribute would also block restores in the other direction.
-		if s.advertiseVNNI {
-			attrs[hardware.AttrAVX512VNNI] = "true"
-		}
 	case atev1.SandboxClassGvisor:
 		mask, err := s.gvisorCPUFeatures(ctx, uid, v)
 		if err != nil {

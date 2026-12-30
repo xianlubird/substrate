@@ -30,6 +30,7 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -39,6 +40,7 @@ import (
 	"cloud.google.com/go/compute/metadata"
 	"github.com/spf13/pflag"
 	atev1 "go.ate.dev/substrate/api/infra/k8s/ate/v1"
+	"go.ate.dev/substrate/cmd/ateworker-microvm/internal/ch"
 	"go.ate.dev/substrate/internal/actorlock"
 	"go.ate.dev/substrate/internal/actorlog"
 	"go.ate.dev/substrate/internal/apierror"
@@ -308,9 +310,16 @@ func do(ctx context.Context) error {
 	// Report retries every failure it can outlast, including the window before
 	// the Worker record exists; anything that reaches here is a misconfiguration
 	// no restart-in-place will fix.
-	var runtimeAttributes sandboxruntimes.Attributes
+	runtimeAttributes := sandboxruntimes.Attributes{}
 	if families.Has(actornet.IPv6) {
-		runtimeAttributes = sandboxruntimes.Attributes{hardware.AttrActorIPFamilies: families.String()}
+		runtimeAttributes[hardware.AttrActorIPFamilies] = families.String()
+	}
+	if runtime.GOARCH == "amd64" && previewGates.IsEnabled(preview.GateMicroVMCPUFeatures) {
+		mask, err := ch.CPUFeatureMask()
+		if err != nil {
+			return fmt.Errorf("probe microVM CPU features: %w", err)
+		}
+		runtimeAttributes[hardware.AttrCPUFeatures] = mask
 	}
 	reportConfig := register.ReportConfig{
 		SocketPath:           nodepath.WorkerSupportSocket,

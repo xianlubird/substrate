@@ -100,11 +100,11 @@ Caches `<atespace>/<actor>` to worker IP bindings in `atenet-router` (`--atenet-
 - Version: introduced in v1.1 (off by default).
 - Docs: [Envoy Substrate Ingress Cache](../../cmd/dataplane/envoy/dynamic-modules/ingress-cache/README.md)
 
-### `MicroVMVNNIPlacement`
+### `MicroVMCPUFeatures`
 
-On hosts with AVX-512 VNNI, atelet adds an avx512_vnni requirement to the microVM runtime. Snapshots inherit it from the actor assignment. Earlier assignments and snapshots stay unmarked. Disabling this gate on all workers prevents memory restore of marked snapshots.
+On Linux amd64, microVM workers report the CPUID feature bits that Cloud Hypervisor v53.0 checks by subset for the default CPU profile. The controller rolls all pools when the gate changes. Upgrade worker images first. Every default and restorable bundle must use those rules. Cloud Hypervisor still checks numeric and identity fields. Earlier snapshots stay unmarked. Disabling the gate on all workers prevents memory restore of marked snapshots.
 
-- Enable: `--preview=MicroVMVNNIPlacement` on the server (no client opt-in required).
+- Enable: `--preview=MicroVMCPUFeatures` on the server (no client opt-in required).
 - Version: introduced in v1.2 (off by default).
 - Docs: [ActorTemplate](api-guide.md#2-actortemplate-the-workload-blueprint)
 
